@@ -1,0 +1,11 @@
+# Python dependencies for training (ml/*.py). Not needed to run the web app itself --
+# the Node.js server only needs the exported models/*.json + `sharp` (see package.json).
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.3
+Pillow>=10.0
+
+# Only needed if you later run ml/train_cnn_colab.py on a machine with internet/GPU
+# (e.g. Google Colab) for the real transfer-learning upgrade path:
+# tensorflow>=2.15
+# tensorflowjs

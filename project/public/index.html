@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="icon" href="data:,"/>
+<title>VetScan — hybrid animal disease detection (research prototype)</title>
+<style>
+:root{--bg:#F2F4F5;--card:#fff;--ink:#17252D;--mut:#55656F;--rule:#D3DBE0;--pri:#0E5A55;--st:#2D5C88;--im:#1C7A66;--fu:#5A3E8E;--rk:#9A5A06;--warn:#9B3A1E;--warnbg:#FBEEE8;--soft:#E9EFF1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--pri);color:#fff;padding:18px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:24px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+#status{font-size:12px;border:1px solid rgba(255,255,255,.5);padding:3px 10px;border-radius:12px}
+.disc{background:var(--warnbg);border-bottom:1px solid #E6C4B6;font-size:13px;padding:8px 0;color:#5B2A17}
+ol.pipe{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0;padding:0}
+.pipe li{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--rule);padding:8px 10px;font-size:12px;color:var(--mut);position:relative}
+.pipe b{display:block;color:var(--ink);font-size:13px}.pipe .s{display:block;margin-top:4px;font-weight:600;color:var(--mut)}
+.pipe li.on{border-top-color:var(--pri)}.pipe li.on .s{color:var(--pri)}.pipe li.off{opacity:.7}.pipe li.warn{border-top-color:var(--warn)}.pipe li.warn .s{color:var(--warn)}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--rule);padding:18px;margin-bottom:16px}
+.card h2{font-size:18px;margin-bottom:4px}.card h3{font-size:15px;margin:14px 0 4px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select{width:100%;padding:8px;border:1px solid #AEBBC2;background:#fff;font:inherit;color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #7FB3D9;outline-offset:1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:1px solid #AEBBC2;background:#fff;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.tag[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.drop{border:1px dashed #8FA0A9;padding:22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--soft)}
+.drop img{max-width:100%;max-height:220px;display:block;margin:0 auto}
+.btn{font:inherit;font-weight:600;padding:10px 16px;border:1px solid var(--pri);cursor:pointer}
+.btn.p{background:var(--pri);color:#fff;width:100%;margin-top:14px}.btn.s{background:#fff;color:var(--pri);margin-top:8px;width:100%}.btn.l{background:none;border:0;color:var(--st);padding:4px 0;font-weight:400;text-decoration:underline}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{padding:9px 12px;margin:10px 0;font-size:13px;border-left:4px solid var(--st);background:var(--soft)}
+.msg.err{border-color:var(--warn);background:var(--warnbg);color:#5B2A17}.msg.warn{border-color:var(--warn);background:var(--warnbg)}.msg.ok{border-color:var(--im)}
+.row{display:grid;grid-template-columns:1fr 130px 90px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}.row.dim{opacity:.6}
+.nm{font-weight:600}.det{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:var(--soft)}.bar i{display:block;height:100%;min-width:2px}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:Consolas,ui-monospace,monospace;font-size:13px}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border:1px solid currentColor;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cam canvas,.cam img{width:100%;height:auto;border:1px solid var(--rule);display:block}
+.legend{height:10px;margin:6px 0 2px;background:linear-gradient(90deg,#313695,#4575b4,#fee090,#f46d43,#a50026)}
+.lg{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.big{font-size:20px;font-family:Georgia,serif;font-weight:700}
+details{border:1px solid var(--rule);background:var(--card);padding:10px 16px;margin-bottom:16px}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}td,th{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:left}
+footer{font-size:12px;color:var(--mut);padding:10px 0 30px}
+@media(max-width:860px){.grid,.two{grid-template-columns:1fr}ol.pipe{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.row{grid-template-columns:1fr 70px}.row .bar{grid-column:1/-1;order:3}ol.pipe{grid-template-columns:1fr}.r2{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap"><div><h1>VetScan</h1><p>Hybrid deep learning framework for animal disease detection and health risk classification</p></div><span id="status">Checking backend…</span></div></header>
+<div class="disc"><div class="wrap"><strong>Decision-support prototype for research and education.</strong> Outputs are model predictions, not a veterinary diagnosis.</div></div>
+<div class="wrap">
+<ol class="pipe" aria-label="Analysis pipeline" id="pipe">
+<li id="p-in"><b>Input</b>Species, symptoms, optional photo<span class="s">Waiting</span></li>
+<li id="p-im"><b>Image model</b>MobileNetV2 (cattle) + Grad-CAM<span class="s">Waiting</span></li>
+<li id="p-st"><b>Structured model</b>Random Forest, 8 species<span class="s">Waiting</span></li>
+<li id="p-fu"><b>Hybrid evidence</b>Fused only where labels overlap<span class="s">Waiting</span></li>
+<li id="p-rk"><b>Risk classification</b>Separate model, Yes / No<span class="s">Waiting</span></li></ol>
+<div class="grid"><div>
+<form class="card" id="f" onsubmit="return false"><h2>Case details</h2><p class="sub">Used by the structured disease model and the risk model.</p>
+<label for="animalType">Animal type</label>
+<select id="animalType"><option>Cat</option><option selected>Cow</option><option>Dog</option><option>Goat</option><option>Horse</option><option>Pig</option><option>Rabbit</option><option>Sheep</option></select>
+<label for="breed">Breed</label><input id="breed" placeholder="e.g. Jersey, Labrador"/>
+<div class="r2"><div><label for="gender">Gender</label><select id="gender"><option>Male</option><option>Female</option></select></div><div><label for="age">Age (years)</label><input type="number" id="age" value="3" min="0"/></div></div>
+<div class="r2"><div><label for="weight">Weight (kg)</label><input type="number" id="weight" value="350" min="0"/></div><div><label for="duration">Symptom duration</label><select id="duration"><option>1 day</option><option>2-3 days</option><option>1 week</option><option>2+ weeks</option></select></div></div>
+<div class="r2"><div><label for="temp">Body temperature (°C)</label><input type="number" id="temp" value="39.5" step="0.1"/></div><div><label for="hr">Heart rate (bpm)</label><input type="number" id="hr" value="80"/></div></div>
+<label>Observed symptoms</label><div class="tags" id="tags"></div></form></div>
+<div><div class="card"><h2>Photo (optional)</h2><p class="sub">The image model is trained on cattle photos only: Foot and Mouth Disease, Healthy, Lumpy Skin Disease.</p>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image">Click to choose an image (JPG or PNG, up to 15 MB)</div>
+<input type="file" id="file" accept="image/*" hidden/><button type="button" class="btn l" id="rm" hidden>Remove image</button>
+<div id="ferr"></div>
+<button type="button" class="btn p" id="go">Analyze image and symptoms</button>
+<button type="button" class="btn s" id="goimg">Analyze image only</button>
+<div id="busy" role="status" class="sub" style="margin-top:8px"></div></div></div></div>
+<div id="out" aria-live="polite"></div>
+<details><summary>Model information (test-set performance, not clinical reliability)</summary><div id="info" class="sub">Loading…</div></details>
+<footer>VetScan is a final-year B.Tech IT project. All inference runs on the local server; the browser performs no model inference.</footer></div>
+<script>
+const $=id=>document.getElementById(id);
+function h(t,c,...k){const e=document.createElement(t);if(c)e.className=c;for(const x of k){if(x==null||x===false)continue;e.append(x.nodeType?x:document.createTextNode(String(x)))}return e}
+function pct(p){const v=Number(p)*100;if(!Number.isFinite(v))return'n/a';if(v===0)return'0%';let s=v.toFixed(v>=99?4:v>=1?2:v>=.01?3:5);if(s.includes('.'))s=s.replace(/\.?0+$/,'');return s+'%'}
+const LAB={healthy:'Healthy appearance',foot_and_mouth_disease:'Foot and Mouth Disease',lumpy_skin_disease:'Lumpy Skin Disease'};
+const ROLE={appearance_class:'Appearance class',visual_only_no_structured_counterpart:'Visual evidence only',fused_with_structured:'Used in fusion',overlapping_label_not_fused:'Not fused',not_applicable_species:'Not applicable to species',visual_only:'Visual evidence only'};
+const MODE={structured_only:'Structured model only (no image submitted)',species_mismatch_evidence_only:'Image shown as reference only (species outside image-model scope)',probability_fusion_on_overlap:'Fused on overlapping disease (Foot and Mouth Disease)',no_overlap_evidence_only:'No overlapping disease: evidence kept separate'};
+const sel=new Set(['Fever']);let img=null,busy=false,health=null;
+['Fever','Lethargy','Vomiting','Diarrhea','Coughing','Labored Breathing','Nasal Discharge','Eye Discharge','Skin Lesions','Lameness','Appetite Loss'].forEach(s=>{
+ const b=h('button','tag',s);b.type='button';b.setAttribute('aria-pressed',sel.has(s));
+ b.onclick=()=>{sel.has(s)?sel.delete(s):sel.add(s);b.setAttribute('aria-pressed',sel.has(s))};$('tags').append(b)});
+function pipe(o){for(const[k,v]of Object.entries(o)){const li=$('p-'+k);li.className=v[0];li.querySelector('.s').textContent=v[1]}}
+function ferr(m){$('ferr').replaceChildren(...(m?[h('div','msg err',m)]:[]))}
+function setImg(f){ferr();if(!f)return;
+ if(!/^image\//.test(f.type))return ferr('That file is not an image. Choose a JPG or PNG photo.');
+ if(f.size>15*1024*1024)return ferr('Image is larger than 15 MB. Choose a smaller photo.');
+ const r=new FileReader();r.onerror=()=>ferr('The file could not be read.');
+ r.onload=()=>{const t=new Image();t.onerror=()=>ferr('This file could not be opened as an image.');
+  t.onload=()=>{img={data:r.result,el:t};const p=h('img');p.src=r.result;p.alt='Selected photo preview';$('drop').replaceChildren(p);$('rm').hidden=false};t.src=r.result};r.readAsDataURL(f)}
+$('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('file').onchange=e=>{setImg(e.target.files[0]);e.target.value=''};
+$('rm').onclick=()=>{img=null;$('drop').textContent='Click to choose an image (JPG or PNG, up to 15 MB)';$('rm').hidden=true;ferr()};
+fetch('/api/health').then(r=>r.json()).then(d=>{health=d.models||{};$('status').textContent='Backend connected';fillInfo()}).catch(()=>{$('status').textContent='Backend not reachable';$('info').textContent='Model information unavailable: backend not reachable.'});
+function fillInfo(){const m=health,im=m.image_mobilenetv2||m.image_cnn,d=m.disease,r=m.risk;if(!im||!d||!r)return($('info').textContent='Model information unavailable.');
+ const T=(t,rows)=>[h('h3',0,t),h('table',0,...rows.map(x=>h('tr',0,h('td',0,x[0]),h('td',0,x[1]))))];
+ $('info').replaceChildren(h('p',0,'These are held-out test-set figures for each model. They do not describe real-world or clinical reliability.'),
+ ...T('Image model: MobileNetV2 transfer learning, cattle images',[['Accuracy',pct(im.accuracy)],['Macro F1',pct(im.macro_f1)],['Balanced accuracy',pct(im.balanced_accuracy)],['Known weakness','Lumpy Skin Disease is sometimes predicted as Healthy']]),
+ ...T('Structured disease model: Random Forest',[['Accuracy',pct(d.accuracy)],['Macro F1',pct(d.f1_macro)],['Balanced accuracy',pct(d.balanced_accuracy)],['Training data',d.n_classes+' disease classes from a small, sparse dataset']]),
+ ...T('Risk model: Random Forest',[['Class counts (No / Yes)',r.class_counts?r.class_counts.No+' / '+r.class_counts.Yes:'n/a'],['Test-set score',pct(r.balanced_accuracy)+' balanced accuracy, from only about 4 minority-class test cases']]),
+ h('p',0,'Read the risk score with caution: the "No" class is very small, so a perfect test score is weak evidence of reliability.'))}
+function run(mode){if(busy)return;ferr();$('out').replaceChildren();
+ if(mode==='img'&&!img)return ferr('Choose an image first.');
+ if(mode==='full'&&!img&&!sel.size)return ferr('Select at least one symptom or choose an image.');
+ const S=[...sel],v=i=>$(i).value,Y=k=>S.includes(k)?'Yes':'No';
+ const body=mode==='img'?{image:img.data}:{Animal_Type:v('animalType'),Breed:v('breed')||'Unknown',Age:Number(v('age')),Gender:v('gender'),Weight:Number(v('weight')),
+  Symptom_1:S[0]||'Unknown',Symptom_2:S[1]||'Unknown',Symptom_3:S[2]||'Unknown',Symptom_4:S[3]||'Unknown',Duration:v('duration'),
+  Appetite_Loss:Y('Appetite Loss'),Vomiting:Y('Vomiting'),Diarrhea:Y('Diarrhea'),Coughing:Y('Coughing'),Labored_Breathing:Y('Labored Breathing'),Lameness:Y('Lameness'),
+  Skin_Lesions:Y('Skin Lesions'),Nasal_Discharge:Y('Nasal Discharge'),Eye_Discharge:Y('Eye Discharge'),Body_Temperature:Number(v('temp')),Heart_Rate:Number(v('hr')),symptoms:S,image:img?img.data:undefined};
+ setBusy(true);
+ (async()=>{let d;try{
+  const res=await fetch(mode==='img'?'/api/predict-image':'/api/predict-fusion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const tx=await res.text();try{d=JSON.parse(tx)}catch{throw new Error('The server returned an unreadable (non-JSON) response.')}
+  if(!res.ok)throw new Error((d&&d.error)||'Request failed (HTTP '+res.status+').');
+  if(!d||typeof d!=='object')throw new Error('Unexpected response from the server.')}
+ catch(e){setBusy(false);return ferr(e instanceof TypeError?'Cannot reach the VetScan server. Check that it is running (node server\\index.js) and reload this page.':e.message)}
+ try{mode==='img'?renderImg(d):renderFull(d,v('animalType'),S.length)}catch(e){console.error(e);ferr('The result was received but could not be displayed: '+e.message)}
+ setBusy(false);$('out').scrollIntoView({behavior:'smooth'})})()}
+function setBusy(b){busy=b;$('go').disabled=$('goimg').disabled=b;$('busy').textContent=b?'Analyzing image and symptoms…':''}
+$('go').onclick=()=>run('full');$('goimg').onclick=()=>run('img');
+function rowEl(name,p,col,chip,lines,dim){const r=h('div','row'+(dim?' dim':''));const a=h('div');a.append(h('div','nm',name));if(chip){const c=h('span','chip',chip);c.style.color=col;a.append(c)}(lines||[]).forEach(l=>a.append(h('div','det',l)));
+ const b=h('div','bar');const i=h('i');i.style.width=Math.min(100,Math.max(0,p*100))+'%';i.style.background=col;b.append(i);r.append(a,b,h('div','num',pct(p)));return r}
+function card(t,sub,...k){return h('div','card',h('h2',0,t),sub?h('p','sub',sub):null,...k)}
+function diseaseCard(d){const rows=Array.isArray(d.fused_diagnosis)?d.fused_diagnosis:[];const w=d.fusion_weights;
+ const c=card('Disease evidence','Structured model candidates; fused with the image model only where both can name the same disease.');
+ if(!rows.length)c.append(h('div','msg','No disease candidates were returned.'));
+ rows.forEach(x=>{const f=x.evidence_type==='fused';const L=[];
+  if(f){L.push('Structured model: '+pct(x.structured_confidence)+'   Image model: '+pct(x.image_confidence));L.push('Fusion rule: '+(w?Math.round(w.structured*100)+'% structured + '+Math.round(w.image*100)+'% image':x.fusion_rule));if(x.interpretation)L.push(x.interpretation)}
+  c.append(rowEl(x.disease,x.confidence,f?'var(--fu)':'var(--st)',f?'Fused evidence score':'Structured model evidence',L))});
+ c.append(h('div','det','Structured scores are tree vote shares and fused scores are averaged evidence scores. Neither is a calibrated probability. The structured model is weak (see Model information), and candidates are not filtered by species.'));return c}
+function visualCard(d,ve,pc,noImg){const c=card('Visual evidence (image model)','MobileNetV2 trained on cattle photos. Confidence is the model softmax output, not diagnostic certainty.');
+ if(noImg){c.append(h('div','msg','No image submitted. Add a photo to see visual evidence and Grad-CAM.'));return c}
+ const na=ve.some(x=>x.applicable===false);
+ c.append(na?h('div','msg warn',h('b',0,'Image model scope: cattle only. '),'This image prediction is shown as reference evidence and is not included in the disease fusion for this species.'):d._img?h('div','msg warn',h('b',0,'Image model scope: cattle only. '),'This analysis does not check species; interpret it only for cattle.'):h('div','msg ok','Image model applicable to the selected species.'));
+ const top=pc==='healthy'?['Healthy appearance','Based on the submitted image, the image model did not detect FMD or LSD. This is not a statement that the animal is disease-free.']:[(LAB[pc]||pc||'Unknown')+' predicted',''];
+ if(na){top[0]='Reference only: '+(pc==='healthy'?'healthy appearance':(LAB[pc]||pc||'unknown'));top[1]='Not applicable to this species. Do not read this as a result for this animal.'}
+ c.append(h('div','big',top[0]),top[1]?h('div','det',top[1]):null);
+ ve.forEach(x=>c.append(rowEl(x.label,x.confidence,'var(--im)',(ROLE[x.role]||'Visual evidence')+(x.applicable===false?'':''),[x.note],x.applicable===false)));return c}
+function validCam(c,s){return Array.isArray(c)&&Number.isInteger(s)&&s>0&&c.length===s*s&&c.every(Number.isFinite)}
+const STOPS=[[0,49,54,149],[.25,69,117,180],[.5,254,224,144],[.75,244,109,67],[1,165,0,38]];
+function col(v){v=Math.min(1,Math.max(0,v));for(let i=1;i<STOPS.length;i++)if(v<=STOPS[i][0]){const a=STOPS[i-1],b=STOPS[i],t=(v-a[0])/(b[0]-a[0]);return[1,2,3].map(j=>Math.round(a[j]+(b[j]-a[j])*t))}return STOPS[4].slice(1)}
+function camCard(d,noImg,na){const c=card('Model attention (Grad-CAM)','Grad-CAM explanation for the predicted class. It shows where the model looked, not proof of disease.');
+ if(noImg||!img){c.append(h('div','msg','No image submitted, so there is no Grad-CAM.'));return c}
+ if(!validCam(d.gradcam,d.gradcam_size)){c.append(h('div','msg','Grad-CAM unavailable for this result.'));return c}
+ const s=d.gradcam_size,hc=document.createElement('canvas');hc.width=hc.height=s;const hx=hc.getContext('2d'),id=hx.createImageData(s,s);
+ d.gradcam.forEach((v,i)=>{const k=col(v);id.data.set([k[0],k[1],k[2],Math.round(255*Math.min(1,.1+.9*v))],i*4)});hx.putImageData(id,0,0);
+ const W=480,H=Math.round(W*img.el.naturalHeight/img.el.naturalWidth),cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.setAttribute('role','img');cv.setAttribute('aria-label','Grad-CAM attention map overlaid on the photo');
+ const sl=h('input');sl.type='range';sl.min=0;sl.max=100;sl.value=65;sl.setAttribute('aria-label','Heatmap opacity');
+ const draw=()=>{const x=cv.getContext('2d');x.clearRect(0,0,W,H);x.drawImage(img.el,0,0,W,H);x.globalAlpha=sl.value/100;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(hc,0,0,W,H);x.globalAlpha=1};draw();sl.oninput=draw;
+ const o=h('img');o.src=img.data;o.alt='Original photo';
+ c.append(h('div','two cam',h('div',0,o,h('div','det','Original photo')),h('div',0,cv,h('div','det','Grad-CAM attention map overlay'))),
+  h('label',0,'Heatmap opacity'),sl,h('div','legend'),h('div','lg',h('span',0,'Lower attention'),h('span',0,'Higher attention')),
+  h('div','det','Backend map is '+s+'×'+s+' ('+d.gradcam.length+' values), smoothed over the photo for display only.'+(na?' Shown for reference: the image model is not applicable to this species.':'')));return c}
+function riskCard(d){const r=Array.isArray(d.risk_predictions)?d.risk_predictions:[];const c=card('Health risk classification','Model risk classification from species and symptoms. It is separate from the disease evidence and is not combined with it.');
+ if(!r.length)c.append(h('div','msg','No risk result was returned.'));
+ else{c.append(h('div','big','Model classification: '+r[0].label));r.forEach(x=>c.append(rowEl('Risk: '+x.label,x.confidence,'var(--rk)',null,[])))}
+ c.append(h('div','det',(d.risk_note||'')+' Values are tree vote shares, not a probability of illness. The "No" class is very small in the training data.'));return c}
+function explCard(d,n){const c=card('Compatibility and explanation');
+ c.append(h('div','msg',h('b',0,'Mode: '),MODE[d.fusion_mode]||d.fusion_mode||'unknown'));
+ if(d.compatibility_note)c.append(h('p',0,d.compatibility_note));if(d.image_model_scope)c.append(h('p','det',d.image_model_scope));
+ if(d.fusion_method)c.append(h('p','det','Fusion method: '+d.fusion_method.replace(/_/g,' ')));
+ if(!n)c.append(h('p','det','No symptoms were selected, so structured results reflect only the profile fields entered.'));return c}
+function renderFull(d,animal,n){const ve=Array.isArray(d.visual_evidence)?d.visual_evidence:[],noImg=!(d.image_predictions&&d.image_predictions.length),na=ve.some(x=>x.applicable===false),m=d.fusion_mode;
+ pipe({in:['on','Received: '+animal],im:noImg?['off','No image submitted']:na?['warn','Reference only (not cattle)']:['on','Prediction + Grad-CAM'],st:['on','Candidates returned'],
+  fu:m==='probability_fusion_on_overlap'?['on','Fused on FMD overlap']:m==='species_mismatch_evidence_only'?['warn','Not fused: species mismatch']:m==='no_overlap_evidence_only'?['on','No overlap: kept separate']:['off','Structured only'],rk:['on','Classified separately']});
+ $('out').replaceChildren(h('h2',0,'Hybrid analysis'),diseaseCard(d),visualCard(d,ve,d.image_predicted_class,noImg),camCard(d,noImg,na),riskCard(d),explCard(d,n))}
+function renderImg(d){const p=Array.isArray(d.image_predictions)?d.image_predictions:[];
+ pipe({in:['on','Image only'],im:['on','Prediction + Grad-CAM'],st:['off','Not run'],fu:['off','Not run'],rk:['off','Not run']});
+ d._img=1;const ve=p.map(x=>({label:LAB[x.label]||x.label,confidence:x.confidence,applicable:true,role:x.label==='healthy'?'appearance_class':'visual_only',note:''}));
+ $('out').replaceChildren(h('h2',0,'Image-only analysis'),visualCard(d,ve,d.predicted_class,!p.length),camCard(d,!p.length,false))}
+</script></body></html>

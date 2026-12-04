@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Python caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment and logs
+.env
+*.log
+
+# OS artifacts
+.DS_Store
+Thumbs.db
